@@ -3,8 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Satellite Imagery Compression System</title>
+    <title>Agricultural Satellite Imagery Compression System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     <style>
+        :root {
+            --primary-purple: #512DA8;
+            --secondary-purple: #7E57C2;
+            --accent-purple: #9575CD;
+            --light-purple: #F3E5F5;
+            --dark-purple: #311B92;
+            --orange: #FF6F00;
+            --light-orange: #FFE0B2;
+            --accent-orange: #FFB74D;
+            --white: #FFFFFF;
+            --text-dark: #2E2E2E;
+            --text-light: #666666;
+            --border-color: #E0E0E0;
+            --shadow: 0 4px 20px rgba(81, 45, 168, 0.1);
+            --shadow-hover: 0 8px 30px rgba(81, 45, 168, 0.2);
+            --success-green: #4CAF50;
+            --error-red: #F44336;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,188 +34,388 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, var(--light-purple) 0%, #ffffff 50%, var(--light-orange) 100%);
             min-height: 100vh;
-            color: #333;
         }
 
-        .container {
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-purple) 0%, var(--secondary-purple) 100%);
+            color: var(--white);
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><circle cx="200" cy="300" r="3" fill="rgba(255,255,255,0.1)"/><circle cx="800" cy="200" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="600" cy="500" r="4" fill="rgba(255,255,255,0.1)"/><circle cx="300" cy="700" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="900" cy="600" r="3" fill="rgba(255,255,255,0.1)"/></svg>');
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .header-content {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 0 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 2;
         }
 
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 2rem;
+            color: var(--primary-purple);
         }
 
         .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, var(--white), var(--orange));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .header p {
             font-size: 1.2rem;
-            opacity: 0.9;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
         }
 
-        .main-content {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        /* User Info */
+        .user-info {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 0.75rem 1.5rem;
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: bold;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Card Styles */
+        .main-card {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
             overflow: hidden;
+            margin-top: -3rem;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(81, 45, 168, 0.1);
         }
 
+        /* Navigation Tabs */
         .nav-tabs {
             display: flex;
-            background: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
+            background: linear-gradient(135deg, var(--light-purple), #fafafa);
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
         }
 
         .nav-tab {
             flex: 1;
-            padding: 15px 20px;
+            padding: 1.2rem 2rem;
             text-align: center;
             cursor: pointer;
             border: none;
             background: none;
             font-size: 1rem;
             font-weight: 600;
-            color: #6c757d;
-            transition: all 0.3s ease;
-        }
-
-        .nav-tab.active {
-            background: white;
-            color: #667eea;
-            border-bottom: 3px solid #667eea;
+            color: var(--text-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
 
         .nav-tab:hover {
-            background: #e9ecef;
+            color: var(--primary-purple);
+            background: rgba(81, 45, 168, 0.05);
         }
 
+        .nav-tab.active {
+            color: var(--primary-purple);
+            background: var(--white);
+            position: relative;
+        }
+
+        .nav-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--orange));
+            border-radius: 2px 2px 0 0;
+        }
+
+        .nav-tab.hidden {
+            display: none;
+        }
+
+        /* Tab Content */
         .tab-content {
             display: none;
-            padding: 30px;
-            min-height: 500px;
+            padding: 3rem;
+            min-height: 600px;
+            animation: fadeIn 0.5s ease-in-out;
         }
 
         .tab-content.active {
             display: block;
         }
 
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Styles */
+        .auth-container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h2 {
+            color: var(--primary-purple);
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-header p {
+            color: var(--text-light);
+        }
+
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 1.5rem;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 0.5rem;
             font-weight: 600;
-            color: #495057;
+            color: var(--text-dark);
+            font-size: 0.95rem;
         }
 
         .form-control {
             width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
             font-size: 1rem;
-            transition: border-color 0.3s ease;
+            transition: all 0.3s ease;
+            background: var(--white);
         }
 
         .form-control:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 0 3px rgba(81, 45, 168, 0.1);
+            transform: translateY(-1px);
         }
 
         .btn {
-            padding: 12px 25px;
+            padding: 1rem 2rem;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             text-decoration: none;
-            display: inline-block;
-            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 140px;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple));
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(81, 45, 168, 0.3);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(81, 45, 168, 0.4);
         }
 
         .btn-secondary {
-            background: #6c757d;
-            color: white;
+            background: var(--text-light);
+            color: var(--white);
         }
 
         .btn-success {
-            background: #28a745;
-            color: white;
+            background: var(--success-green);
+            color: var(--white);
         }
 
         .btn-danger {
-            background: #dc3545;
-            color: white;
+            background: var(--error-red);
+            color: var(--white);
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, var(--orange), var(--accent-orange));
+            color: var(--white);
+        }
+
+        .btn-orange:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 111, 0, 0.4);
+        }
+
+        /* Upload Area */
+        .upload-section {
+            margin-bottom: 2rem;
         }
 
         .file-upload-area {
-            border: 2px dashed #667eea;
-            border-radius: 10px;
-            padding: 40px;
+            border: 3px dashed var(--accent-purple);
+            border-radius: 16px;
+            padding: 3rem 2rem;
             text-align: center;
-            background: #f8f9ff;
+            background: linear-gradient(135deg, rgba(243, 229, 245, 0.3), rgba(255, 255, 255, 0.8));
             transition: all 0.3s ease;
             cursor: pointer;
+            position: relative;
+            overflow: hidden;
         }
 
         .file-upload-area:hover {
-            border-color: #5a67d8;
-            background: #f0f4ff;
+            border-color: var(--primary-purple);
+            background: linear-gradient(135deg, rgba(243, 229, 245, 0.5), rgba(255, 255, 255, 0.9));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
         }
 
         .file-upload-area.dragover {
-            border-color: #4c51bf;
-            background: #e6fffa;
+            border-color: var(--orange);
+            background: linear-gradient(135deg, rgba(255, 224, 178, 0.7), rgba(255, 255, 255, 0.9));
+            transform: scale(1.02);
         }
 
         .upload-icon {
-            font-size: 3rem;
-            color: #667eea;
-            margin-bottom: 15px;
+            font-size: 4rem;
+            color: var(--primary-purple);
+            margin-bottom: 1rem;
+            display: block;
         }
 
+        .upload-text h3 {
+            color: var(--primary-purple);
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .upload-text p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* File Info */
+        .file-info {
+            background: var(--light-purple);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid var(--primary-purple);
+        }
+
+        /* Compression Controls */
         .compression-controls {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin: 20px 0;
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--light-purple), var(--light-orange));
+            border-radius: 16px;
+            border: 1px solid rgba(81, 45, 168, 0.1);
         }
 
-        .slider-group {
+        .control-group {
             display: flex;
             flex-direction: column;
         }
 
+        .slider-container {
+            margin-top: 1rem;
+        }
+
         .slider {
             width: 100%;
-            height: 6px;
-            border-radius: 3px;
-            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
             outline: none;
             transition: background 0.3s ease;
         }
@@ -201,140 +423,115 @@
         .slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
-            background: #667eea;
+            background: linear-gradient(135deg, var(--primary-purple), var(--orange));
             cursor: pointer;
+            box-shadow: 0 2px 8px rgba(81, 45, 168, 0.3);
+            transition: all 0.3s ease;
         }
 
-        .results-card {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(81, 45, 168, 0.4);
+        }
+
+        .slider-value {
+            color: var(--primary-purple);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Results */
+        .results-section {
+            margin-top: 2rem;
         }
 
         .results-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
         }
 
-        .result-item {
+        .result-card {
+            background: var(--white);
+            padding: 2rem 1.5rem;
+            border-radius: 16px;
             text-align: center;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 15px rgba(81, 45, 168, 0.1);
+            border: 1px solid rgba(81, 45, 168, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-purple), var(--orange));
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .result-icon {
+            font-size: 2.5rem;
+            color: var(--primary-purple);
+            margin-bottom: 1rem;
         }
 
         .result-value {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #667eea;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-purple);
+            margin-bottom: 0.5rem;
         }
 
         .result-label {
-            color: #6c757d;
+            color: var(--text-light);
             font-size: 0.9rem;
-            margin-top: 5px;
+            font-weight: 500;
         }
 
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        .history-table th,
-        .history-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        .history-table th {
-            background: #f8f9fa;
-            font-weight: 600;
-            color: #495057;
-        }
-
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-
-        .status-uploaded {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-compressed {
-            background: #d4edda;
-            color: #155724;
+        /* Progress Bar */
+        .progress-container {
+            margin: 2rem 0;
+            text-align: center;
         }
 
         .progress-bar {
             width: 100%;
-            height: 8px;
-            background: #e9ecef;
-            border-radius: 4px;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
             overflow: hidden;
-            margin: 10px 0;
+            margin: 1rem 0;
         }
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
+            background: linear-gradient(90deg, var(--primary-purple), var(--orange));
             width: 0%;
             transition: width 0.3s ease;
-        }
-
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            border-left: 4px solid;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border-color: #28a745;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border-color: #dc3545;
-        }
-
-        .alert-info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border-color: #17a2b8;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
+            border-radius: 6px;
         }
 
         .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid var(--primary-purple);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             animation: spin 1s linear infinite;
-            margin: 0 auto 10px;
+            margin: 1rem auto;
         }
 
         @keyframes spin {
@@ -342,189 +539,354 @@
             100% { transform: rotate(360deg); }
         }
 
-        .user-info {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            color: white;
-            background: rgba(255,255,255,0.1);
-            padding: 10px 15px;
-            border-radius: 25px;
-            backdrop-filter: blur(10px);
+        /* History Table */
+        .history-section {
+            margin-top: 2rem;
         }
 
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            width: 300px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .history-table th {
+            background: linear-gradient(135deg, var(--primary-purple), var(--secondary-purple));
+            color: var(--white);
+            padding: 1.2rem 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .history-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .history-table tr:hover {
+            background: var(--light-purple);
+        }
+
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-uploaded {
+            background: var(--light-orange);
+            color: var(--orange);
+        }
+
+        .status-compressed {
+            background: var(--light-purple);
+            color: var(--primary-purple);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            background: #E8F5E8;
+            color: #2E7D32;
+            border-color: var(--success-green);
+        }
+
+        .alert-error {
+            background: #FFEBEE;
+            color: #C62828;
+            border-color: var(--error-red);
+        }
+
+        .alert-info {
+            background: var(--light-purple);
+            color: var(--primary-purple);
+            border-color: var(--secondary-purple);
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 1rem; }
+
+        /* Responsive Design */
         @media (max-width: 768px) {
-            .container {
-                padding: 10px;
+            .container { padding: 1rem; }
+            .header h1 { font-size: 2rem; }
+            .header p { font-size: 1rem; }
+            .nav-tabs { flex-direction: column; }
+            .nav-tab { padding: 1rem; }
+            .tab-content { padding: 2rem 1.5rem; }
+            .compression-controls { 
+                grid-template-columns: 1fr; 
+                gap: 1rem;
             }
-
-            .header h1 {
-                font-size: 2rem;
+            .results-grid { grid-template-columns: 1fr; }
+            .user-info { 
+                position: static; 
+                margin: 1rem auto;
+                justify-content: center;
             }
-
-            .compression-controls {
-                grid-template-columns: 1fr;
-            }
-
-            .nav-tabs {
-                flex-direction: column;
-            }
-
-            .results-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .user-info {
-                position: static;
-                margin-bottom: 20px;
-                text-align: center;
-            }
+            .search-box { width: 100%; margin-bottom: 1rem; }
+            .history-controls { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
 <body>
-    <div class="user-info hidden" id="userInfo">
-        <span id="welcomeMessage">Welcome, User!</span>
-        <button class="btn btn-secondary" onclick="logout()" style="margin-left: 10px; padding: 5px 10px; font-size: 0.8rem;">Logout</button>
+    <div class="user-info" id="userInfo">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div>
+            <div style="font-weight: 600; margin-bottom: 2px;" id="welcomeMessage">Welcome User</div>
+            <div style="font-size: 0.8rem; opacity: 0.8;">Researcher</div>
+        </div>
+        <button class="btn btn-secondary" onclick="logout()" style="padding: 0.5rem 1rem; font-size: 0.8rem;">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-satellite-dish"></i>
+                </div>
+                <div>
+                    <h1>Agricultural Satellite Compression System</h1>
+                    <p>Wavelet Transform for Compressing Satellite Imagery in Web-Based Agricultural System</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="container">
-        <div class="header">
-            <h1>🛰️ Satellite Imagery Compression System</h1>
-            <p>Advanced Wavelet Transform for Agricultural Monitoring</p>
-        </div>
-
-        <div class="main-content">
+        <div class="main-card">
             <div class="nav-tabs">
-                <button class="nav-tab active" onclick="switchTab('login')">Login</button>
-                <button class="nav-tab" onclick="switchTab('register')">Register</button>
-                <button class="nav-tab hidden" id="uploadTab" onclick="switchTab('upload')">Upload & Compress</button>
-                <button class="nav-tab hidden" id="historyTab" onclick="switchTab('history')">History</button>
+                <button class="nav-tab active" onclick="switchTab('login')">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <button class="nav-tab" onclick="switchTab('register')">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+                <button class="nav-tab hidden" id="uploadTab" onclick="switchTab('upload')">
+                    <i class="fas fa-cloud-upload-alt"></i> Compress Images
+                </button>
+                <button class="nav-tab hidden" id="historyTab" onclick="switchTab('history')">
+                    <i class="fas fa-history"></i> History & Reports
+                </button>
             </div>
 
             <!-- Login Tab -->
             <div class="tab-content active" id="loginContent">
-                <h2>Login to Your Account</h2>
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="loginUsername">Username</label>
-                        <input type="text" id="loginUsername" class="form-control" required>
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h2>Welcome Back</h2>
+                        <p>Sign in to compress your satellite imagery</p>
                     </div>
-                    <div class="form-group">
-                        <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Login</button>
-                </form>
+
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="loginUsername">
+                                <i class="fas fa-user"></i> Username
+                            </label>
+                            <input type="text" id="loginUsername" class="form-control" required placeholder="Enter your username">
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="loginPassword" class="form-control" required placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </button>
+                    </form>
+                </div>
             </div>
 
             <!-- Register Tab -->
             <div class="tab-content" id="registerContent">
-                <h2>Create New Account</h2>
-                <form id="registerForm">
-                    <div class="form-group">
-                        <label for="registerUsername">Username</label>
-                        <input type="text" id="registerUsername" class="form-control" required>
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h2>Create Account</h2>
+                        <p>Join our agricultural monitoring platform</p>
                     </div>
-                    <div class="form-group">
-                        <label for="registerEmail">Email</label>
-                        <input type="email" id="registerEmail" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="registerPassword">Password</label>
-                        <input type="password" id="registerPassword" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="confirmPassword">Confirm Password</label>
-                        <input type="password" id="confirmPassword" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Register</button>
-                </form>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="registerUsername">
+                                <i class="fas fa-user"></i> Username
+                            </label>
+                            <input type="text" id="registerUsername" class="form-control" required placeholder="Choose a username">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            <input type="email" id="registerEmail" class="form-control" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            <input type="password" id="registerPassword" class="form-control" required placeholder="Create a password">
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmPassword">
+                                <i class="fas fa-lock"></i> Confirm Password
+                            </label>
+                            <input type="password" id="confirmPassword" class="form-control" required placeholder="Confirm your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                    </form>
+                </div>
             </div>
 
             <!-- Upload & Compress Tab -->
             <div class="tab-content" id="uploadContent">
-                <h2>Upload & Compress Satellite Images</h2>
-                
-                <div class="file-upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
-                    <div class="upload-icon">📁</div>
-                    <h3>Click to select or drag & drop your satellite image</h3>
-                    <p>Supported formats: PNG, JPG, JPEG, TIFF (Max: 50MB)</p>
-                    <input type="file" id="fileInput" style="display: none" accept=".png,.jpg,.jpeg,.tiff,.tif">
-                </div>
-
-                <div id="fileInfo" class="hidden">
-                    <div class="alert alert-info">
-                        <strong>Selected File:</strong> <span id="fileName"></span><br>
-                        <strong>Size:</strong> <span id="fileSize"></span>
-                    </div>
-                </div>
-
-                <div class="compression-controls">
-                    <div class="form-group">
-                        <label for="waveletType">Wavelet Type</label>
-                        <select id="waveletType" class="form-control">
-                            <option value="db4">Daubechies 4 (db4) - Recommended</option>
-                            <option value="db8">Daubechies 8 (db8)</option>
-                            <option value="coif2">Coiflets 2 (coif2)</option>
-                            <option value="coif4">Coiflets 4 (coif4)</option>
-                            <option value="haar">Haar</option>
-                            <option value="bior2.2">Biorthogonal 2.2</option>
-                        </select>
-                    </div>
+                <div class="upload-section">
+                    <h2 style="color: var(--primary-purple); margin-bottom: 1.5rem;">
+                        <i class="fas fa-satellite"></i> Satellite Image Compression
+                    </h2>
                     
-                    <div class="slider-group">
-                        <label for="compressionRatio">Compression Level: <span id="compressionValue">10%</span></label>
-                        <input type="range" id="compressionRatio" class="slider" min="1" max="90" value="10">
-                        <small>Lower values = higher compression, smaller file size</small>
+                    <div class="file-upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <div class="upload-text">
+                            <h3>Drop your satellite image here</h3>
+                            <p>or click to browse • PNG, JPG, JPEG, TIFF • Max 50MB</p>
+                        </div>
+                        <input type="file" id="fileInput" style="display: none" accept=".png,.jpg,.jpeg,.tiff,.tif">
+                    </div>
+
+                    <div id="fileInfo" class="file-info hidden">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-file-image" style="color: var(--primary-purple); font-size: 2rem;"></i>
+                            <div>
+                                <strong>Selected File:</strong> <span id="fileName"></span><br>
+                                <strong>Size:</strong> <span id="fileSize"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="compression-controls">
+                        <div class="control-group">
+                            <label for="waveletType">
+                                <i class="fas fa-wave-square"></i> Wavelet Algorithm
+                            </label>
+                            <select id="waveletType" class="form-control">
+                                <option value="db4">Daubechies 4 (Recommended for Satellite)</option>
+                                <option value="db8">Daubechies 8 (High Detail Preservation)</option>
+                                <option value="coif2">Coiflets 2 (Agricultural Fields)</option>
+                                <option value="coif4">Coiflets 4 (Forest/Vegetation)</option>
+                                <option value="haar">Haar (Fast Processing)</option>
+                                <option value="bior2.2">Biorthogonal 2.2 (Mixed Terrain)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="compressionRatio">
+                                <i class="fas fa-compress-arrows-alt"></i> Compression Level: 
+                                <span class="slider-value" id="compressionValue">10%</span>
+                            </label>
+                            <div class="slider-container">
+                                <input type="range" id="compressionRatio" class="slider" min="1" max="90" value="10">
+                                <small style="color: var(--text-light); margin-top: 0.5rem; display: block;">
+                                    Lower values = Higher compression, Smaller file size
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button id="compressBtn" class="btn btn-primary" onclick="compressImage()" disabled>
+                            <i class="fas fa-compress"></i> Start Compression
+                        </button>
                     </div>
                 </div>
 
-                <button id="compressBtn" class="btn btn-primary" onclick="compressImage()" disabled>
-                    Compress Image
-                </button>
-
-                <div id="compressionProgress" class="hidden">
-                    <div class="loading">
-                        <div class="spinner"></div>
-                        <p>Compressing image using wavelet transform...</p>
-                    </div>
+                <div id="compressionProgress" class="progress-container hidden">
+                    <h3 style="color: var(--primary-purple);">
+                        <i class="fas fa-cog fa-spin"></i> Processing Your Satellite Image
+                    </h3>
+                    <div class="spinner"></div>
+                    <p>Applying wavelet transform algorithms...</p>
                     <div class="progress-bar">
                         <div class="progress-fill" id="progressFill"></div>
                     </div>
+                    <div id="progressText">Initializing compression...</div>
                 </div>
 
-                <div id="compressionResults" class="hidden">
-                    <div class="results-card">
-                        <h3>Compression Results</h3>
-                        <div class="results-grid">
-                            <div class="result-item">
-                                <div class="result-value" id="originalSizeResult">-</div>
-                                <div class="result-label">Original Size</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-value" id="compressedSizeResult">-</div>
-                                <div class="result-label">Compressed Size</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-value" id="compressionRatioResult">-</div>
-                                <div class="result-label">Compression Ratio</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-value" id="savingsResult">-</div>
-                                <div class="result-label">Space Saved</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-value" id="processingTimeResult">-</div>
-                                <div class="result-label">Processing Time</div>
-                            </div>
-                            <div class="result-item">
-                                <div class="result-value" id="waveletUsedResult">-</div>
-                                <div class="result-label">Wavelet Used</div>
-                            </div>
+                <div id="compressionResults" class="results-section hidden">
+                    <h3 style="color: var(--primary-purple); margin-bottom: 1.5rem;">
+                        <i class="fas fa-chart-line"></i> Compression Results
+                    </h3>
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <i class="fas fa-file-alt result-icon"></i>
+                            <div class="result-value" id="originalSizeResult">-</div>
+                            <div class="result-label">Original Size</div>
                         </div>
-                        <button id="downloadBtn" class="btn btn-success" style="margin-top: 20px;" onclick="downloadCompressed()">
-                            Download Compressed Image
+                        <div class="result-card">
+                            <i class="fas fa-file-archive result-icon"></i>
+                            <div class="result-value" id="compressedSizeResult">-</div>
+                            <div class="result-label">Compressed Size</div>
+                        </div>
+                        <div class="result-card">
+                            <i class="fas fa-percentage result-icon"></i>
+                            <div class="result-value" id="compressionRatioResult">-</div>
+                            <div class="result-label">Compression Ratio</div>
+                        </div>
+                        <div class="result-card">
+                            <i class="fas fa-save result-icon"></i>
+                            <div class="result-value" id="savingsResult">-</div>
+                            <div class="result-label">Space Saved</div>
+                        </div>
+                        <div class="result-card">
+                            <i class="fas fa-clock result-icon"></i>
+                            <div class="result-value" id="processingTimeResult">-</div>
+                            <div class="result-label">Processing Time</div>
+                        </div>
+                        <div class="result-card">
+                            <i class="fas fa-wave-square result-icon"></i>
+                            <div class="result-value" id="waveletUsedResult">-</div>
+                            <div class="result-label">Wavelet Algorithm</div>
+                        </div>
+                    </div>
+                    <div class="text-center mt-2">
+                        <button id="downloadBtn" class="btn btn-success" onclick="downloadCompressed()">
+                            <i class="fas fa-download"></i> Download Compressed Image
+                        </button>
+                        <button class="btn btn-secondary" onclick="resetCompression()" style="margin-left: 1rem;">
+                            <i class="fas fa-redo"></i> Compress Another
                         </button>
                     </div>
                 </div>
@@ -532,25 +894,114 @@
 
             <!-- History Tab -->
             <div class="tab-content" id="historyContent">
-                <h2>Compression History</h2>
-                <button class="btn btn-secondary" onclick="loadHistory()" style="margin-bottom: 20px;">
-                    Refresh History
-                </button>
-                
-                <div id="historyLoading" class="loading hidden">
-                    <div class="spinner"></div>
-                    <p>Loading history...</p>
-                </div>
+                <div class="history-section">
+                    <h2 style="color: var(--primary-purple); margin-bottom: 1.5rem;">
+                        <i class="fas fa-history"></i> Compression History & Reports
+                    </h2>
+                    
+                    <div class="history-controls">
+                        <div>
+                            <input type="text" class="search-box" placeholder="Search by filename..." id="searchBox" onkeyup="filterHistory()">
+                        </div>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" onclick="loadHistory()">
+                                <i class="fas fa-refresh"></i> Refresh
+                            </button>
+                            <button class="btn btn-orange" onclick="exportHistoryCSV()">
+                                <i class="fas fa-file-csv"></i> Export CSV
+                            </button>
+                            <button class="btn btn-primary" onclick="generatePDFReport()">
+                                <i class="fas fa-file-pdf"></i> Generate PDF Report
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="historyLoading" class="progress-container hidden">
+                        <div class="spinner"></div>
+                        <p>Loading compression history...</p>
+                    </div>
 
-                <div id="historyTable"></div>
+                    <div id="historyTable"></div>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
         let currentUser = null;
+        let currentAuthToken = null;
         let currentUploadId = null;
         let currentDownloadToken = null;
+        let compressionHistory = [];
+        
+        // Detect if running from file:// or server
+        const isFileProtocol = window.location.protocol === 'file:';
+        const API_BASE = isFileProtocol ? 'http://localhost:5000' : window.location.origin;
+        
+        console.log('Running from:', window.location.protocol);
+        console.log('API Base:', API_BASE);
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if Flask server is reachable when using file:// protocol
+            if (isFileProtocol) {
+                checkServerConnection();
+            }
+            
+            // Set up file upload handlers
+            document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+            document.getElementById('compressionRatio').addEventListener('input', function() {
+                document.getElementById('compressionValue').textContent = this.value + '%';
+            });
+
+            // Set up drag and drop
+            setupDragAndDrop();
+        });
+        
+        // Check if Flask server is running (for file:// access)
+        async function checkServerConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/`, { mode: 'cors' });
+                if (response.ok) {
+                    showAlert('✅ Connected to Flask server successfully!', 'success');
+                } else {
+                    throw new Error('Server responded with error');
+                }
+            } catch (error) {
+                showAlert('❌ Cannot connect to Flask server. Make sure it\'s running on http://localhost:5000', 'error');
+            }
+        }
+
+        // API Helper function with better error handling
+        async function apiRequest(endpoint, options = {}) {
+            const url = `${API_BASE}${endpoint}`;
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+            
+            if (currentAuthToken) {
+                headers['Authorization'] = `Bearer ${currentAuthToken}`;
+            }
+            
+            const config = {
+                mode: 'cors', // Enable CORS
+                credentials: isFileProtocol ? 'omit' : 'same-origin', // Handle credentials properly
+                ...options,
+                headers
+            };
+            
+            try {
+                const response = await fetch(url, config);
+                return response;
+            } catch (error) {
+                console.error('API Request failed:', error);
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    throw new Error('Network error: Make sure Flask server is running on http://localhost:5000');
+                }
+                throw error;
+            }
+        }
 
         // Tab switching functionality
         function switchTab(tabName) {
@@ -569,54 +1020,44 @@
             
             // Add active class to selected tab
             event.target.classList.add('active');
-        }
 
-        // File upload handling
-        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
-        document.getElementById('compressionRatio').addEventListener('input', function() {
-            document.getElementById('compressionValue').textContent = this.value + '%';
-        });
-
-        // Drag and drop functionality
-        const uploadArea = document.getElementById('uploadArea');
-        
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, preventDefaults, false);
-        });
-
-        function preventDefaults(e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-
-        ['dragenter', 'dragover'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, highlight, false);
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            uploadArea.addEventListener(eventName, unhighlight, false);
-        });
-
-        function highlight(e) {
-            uploadArea.classList.add('dragover');
-        }
-
-        function unhighlight(e) {
-            uploadArea.classList.remove('dragover');
-        }
-
-        uploadArea.addEventListener('drop', handleDrop, false);
-
-        function handleDrop(e) {
-            const dt = e.dataTransfer;
-            const files = dt.files;
-            
-            if (files.length > 0) {
-                document.getElementById('fileInput').files = files;
-                handleFileSelect({ target: { files: files } });
+            // Load history when history tab is activated
+            if (tabName === 'history' && currentUser) {
+                setTimeout(() => loadHistory(), 100);
             }
         }
 
+        // Drag and drop setup
+        function setupDragAndDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => uploadArea.classList.add('dragover'), false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                uploadArea.addEventListener(eventName, () => uploadArea.classList.remove('dragover'), false);
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    document.getElementById('fileInput').files = files;
+                    handleFileSelect({ target: { files: files } });
+                }
+            }, false);
+        }
+
+        // File selection handler
         function handleFileSelect(event) {
             const file = event.target.files[0];
             if (file) {
@@ -632,6 +1073,7 @@
             }
         }
 
+        // File size formatter
         function formatFileSize(bytes) {
             if (bytes === 0) return '0 Bytes';
             const k = 1024;
@@ -640,7 +1082,7 @@
             return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
         }
 
-        // Form submissions
+        // Login form handler
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -648,11 +1090,8 @@
             const password = document.getElementById('loginPassword').value;
             
             try {
-                const response = await fetch('/login', {
+                const response = await apiRequest('/login', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
                     body: JSON.stringify({ username, password })
                 });
                 
@@ -660,16 +1099,19 @@
                 
                 if (response.ok) {
                     currentUser = { id: data.user_id, username: username };
+                    currentAuthToken = data.token;
                     showLoggedInState();
-                    showAlert('Login successful!', 'success');
+                    showAlert('Welcome back, ' + username + '!', 'success');
                 } else {
-                    showAlert(data.error, 'error');
+                    showAlert(data.error || 'Login failed', 'error');
                 }
             } catch (error) {
-                showAlert('Login failed: ' + error.message, 'error');
+                console.error('Login error:', error);
+                showAlert('Login failed: Network error. Please try again.', 'error');
             }
         });
 
+        // Register form handler
         document.getElementById('registerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -684,28 +1126,27 @@
             }
             
             try {
-                const response = await fetch('/register', {
+                const response = await apiRequest('/register', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
                     body: JSON.stringify({ username, email, password })
                 });
                 
                 const data = await response.json();
                 
                 if (response.ok) {
-                    showAlert('Registration successful! Please login.', 'success');
+                    showAlert('Registration successful! Please login with your credentials.', 'success');
                     switchTab('login');
                     document.getElementById('registerForm').reset();
                 } else {
-                    showAlert(data.error, 'error');
+                    showAlert(data.error || 'Registration failed', 'error');
                 }
             } catch (error) {
-                showAlert('Registration failed: ' + error.message, 'error');
+                console.error('Registration error:', error);
+                showAlert('Registration failed: Network error. Please try again.', 'error');
             }
         });
 
+        // Show logged in state
         function showLoggedInState() {
             // Hide login/register tabs
             document.querySelectorAll('.nav-tab').forEach((tab, index) => {
@@ -717,13 +1158,19 @@
             document.getElementById('historyTab').classList.remove('hidden');
             
             // Show user info
-            document.getElementById('userInfo').classList.remove('hidden');
-            document.getElementById('welcomeMessage').textContent = `Welcome, ${currentUser.username}!`;
+            const userInfo = document.getElementById('userInfo');
+            const userAvatar = document.getElementById('userAvatar');
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            
+            userInfo.style.display = 'flex';
+            userAvatar.textContent = currentUser.username.substring(0, 2).toUpperCase();
+            welcomeMessage.textContent = currentUser.username;
             
             // Switch to upload tab
             switchTab('upload');
         }
 
+        // Compression functionality
         async function compressImage() {
             const fileInput = document.getElementById('fileInput');
             const file = fileInput.files[0];
@@ -733,33 +1180,36 @@
                 return;
             }
             
-            // First upload the file
-            const formData = new FormData();
-            formData.append('file', file);
+            // Show progress
+            showProgress();
             
             try {
-                showProgress();
+                // First upload the file
+                const formData = new FormData();
+                formData.append('file', file);
                 
-                const uploadResponse = await fetch('/upload', {
+                updateProgress(20, 'Uploading file...');
+                
+                const uploadResponse = await fetch(`${API_BASE}/upload`, {
                     method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${currentAuthToken}`
+                    },
                     body: formData
                 });
                 
                 const uploadData = await uploadResponse.json();
                 
                 if (!uploadResponse.ok) {
-                    throw new Error(uploadData.error);
+                    throw new Error(uploadData.error || 'Upload failed');
                 }
                 
                 currentUploadId = uploadData.upload_id;
-                updateProgress(30);
+                updateProgress(40, 'File uploaded, starting compression...');
                 
                 // Now compress the uploaded file
-                const compressionResponse = await fetch('/compress', {
+                const compressionResponse = await apiRequest('/compress', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
                     body: JSON.stringify({
                         upload_id: currentUploadId,
                         wavelet_type: document.getElementById('waveletType').value,
@@ -770,10 +1220,10 @@
                 const compressionData = await compressionResponse.json();
                 
                 if (!compressionResponse.ok) {
-                    throw new Error(compressionData.error);
+                    throw new Error(compressionData.error || 'Compression failed');
                 }
                 
-                updateProgress(100);
+                updateProgress(100, 'Compression completed!');
                 currentDownloadToken = compressionData.download_token;
                 
                 // Display results
@@ -783,20 +1233,24 @@
                 showAlert('Image compressed successfully!', 'success');
                 
             } catch (error) {
+                console.error('Compression error:', error);
                 hideProgress();
                 showAlert('Compression failed: ' + error.message, 'error');
             }
         }
 
+        // Progress management
         function showProgress() {
             document.getElementById('compressionProgress').classList.remove('hidden');
             document.getElementById('compressionResults').classList.add('hidden');
             document.getElementById('compressBtn').disabled = true;
-            updateProgress(10);
         }
 
-        function updateProgress(percent) {
+        function updateProgress(percent, text = '') {
             document.getElementById('progressFill').style.width = percent + '%';
+            if (text) {
+                document.getElementById('progressText').textContent = text;
+            }
         }
 
         function hideProgress() {
@@ -804,6 +1258,7 @@
             document.getElementById('compressBtn').disabled = false;
         }
 
+        // Display compression results
         function displayCompressionResults(data) {
             document.getElementById('originalSizeResult').textContent = formatFileSize(data.original_size);
             document.getElementById('compressedSizeResult').textContent = formatFileSize(data.compressed_size);
@@ -815,6 +1270,7 @@
             document.getElementById('compressionResults').classList.remove('hidden');
         }
 
+        // Download compressed file
         async function downloadCompressed() {
             if (!currentDownloadToken) {
                 showAlert('No compressed file available for download', 'error');
@@ -822,12 +1278,31 @@
             }
             
             try {
-                window.open(`/download/${currentDownloadToken}`, '_blank');
+                // Create a temporary link and trigger download
+                const link = document.createElement('a');
+                link.href = `${API_BASE}/download/${currentDownloadToken}`;
+                link.download = 'compressed_image';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showAlert('Download started!', 'success');
             } catch (error) {
                 showAlert('Download failed: ' + error.message, 'error');
             }
         }
 
+        // Reset compression
+        function resetCompression() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('fileInfo').classList.add('hidden');
+            document.getElementById('compressionResults').classList.add('hidden');
+            document.getElementById('compressBtn').disabled = true;
+            currentDownloadToken = null;
+            currentUploadId = null;
+        }
+
+        // History management
         async function loadHistory() {
             const historyTable = document.getElementById('historyTable');
             const historyLoading = document.getElementById('historyLoading');
@@ -836,17 +1311,21 @@
             historyTable.innerHTML = '';
             
             try {
-                const response = await fetch('/history');
+                const response = await apiRequest('/history');
                 const data = await response.json();
                 
                 if (!response.ok) {
-                    throw new Error(data.error);
+                    throw new Error(data.error || 'Failed to load history');
                 }
                 
-                displayHistory(data.history);
+                compressionHistory = data.history;
+                displayHistory(compressionHistory);
                 
             } catch (error) {
+                console.error('History loading error:', error);
                 showAlert('Failed to load history: ' + error.message, 'error');
+                compressionHistory = [];
+                displayHistory([]);
             } finally {
                 historyLoading.classList.add('hidden');
             }
@@ -856,7 +1335,7 @@
             const historyTable = document.getElementById('historyTable');
             
             if (history.length === 0) {
-                historyTable.innerHTML = '<p>No compression history found.</p>';
+                historyTable.innerHTML = '<div class="text-center" style="padding: 3rem;"><i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-light); margin-bottom: 1rem;"></i><h3>No compression history</h3><p>Start by uploading and compressing your first satellite image.</p></div>';
                 return;
             }
             
@@ -864,14 +1343,14 @@
                 <table class="history-table">
                     <thead>
                         <tr>
-                            <th>Filename</th>
-                            <th>Original Size</th>
-                            <th>Compressed Size</th>
-                            <th>Compression Ratio</th>
-                            <th>Wavelet</th>
-                            <th>Processing Time</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th><i class="fas fa-file"></i> Filename</th>
+                            <th><i class="fas fa-weight"></i> Original Size</th>
+                            <th><i class="fas fa-compress"></i> Compressed Size</th>
+                            <th><i class="fas fa-percentage"></i> Ratio</th>
+                            <th><i class="fas fa-wave-square"></i> Wavelet</th>
+                            <th><i class="fas fa-clock"></i> Time</th>
+                            <th><i class="fas fa-info-circle"></i> Status</th>
+                            <th><i class="fas fa-download"></i> Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -879,19 +1358,20 @@
             
             history.forEach(item => {
                 const statusClass = item.status === 'compressed' ? 'status-compressed' : 'status-uploaded';
+                const statusIcon = item.status === 'compressed' ? 'fas fa-check-circle' : 'fas fa-clock';
                 const downloadButton = item.download_token ? 
-                    `<button class="btn btn-success" onclick="window.open('/download/${item.download_token}', '_blank')" style="font-size: 0.8rem; padding: 5px 10px;">Download</button>` : 
-                    '-';
+                    `<button class="btn btn-success" onclick="downloadHistoryItem('${item.download_token}')" style="font-size: 0.8rem; padding: 0.5rem 1rem;"><i class="fas fa-download"></i> Download</button>` : 
+                    '<span style="color: var(--text-light);">-</span>';
                 
                 tableHTML += `
                     <tr>
-                        <td>${item.filename}</td>
+                        <td style="font-weight: 600;">${item.filename}</td>
                         <td>${formatFileSize(item.original_size)}</td>
                         <td>${item.compressed_size ? formatFileSize(item.compressed_size) : '-'}</td>
                         <td>${item.compression_ratio ? (item.compression_ratio * 100).toFixed(1) + '%' : '-'}</td>
-                        <td>${item.wavelet_type || '-'}</td>
+                        <td>${item.wavelet_type ? item.wavelet_type.toUpperCase() : '-'}</td>
                         <td>${item.processing_time ? item.processing_time.toFixed(2) + 's' : '-'}</td>
-                        <td><span class="status-badge ${statusClass}">${item.status}</span></td>
+                        <td><span class="status-badge ${statusClass}"><i class="${statusIcon}"></i> ${item.status}</span></td>
                         <td>${downloadButton}</td>
                     </tr>
                 `;
@@ -901,17 +1381,166 @@
             historyTable.innerHTML = tableHTML;
         }
 
+        // Download history item
+        async function downloadHistoryItem(downloadToken) {
+            try {
+                const link = document.createElement('a');
+                link.href = `${API_BASE}/download/${downloadToken}`;
+                link.download = 'compressed_image';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showAlert('Download started!', 'success');
+            } catch (error) {
+                showAlert('Download failed: ' + error.message, 'error');
+            }
+        }
+
+        // Filter history
+        function filterHistory() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const filteredHistory = compressionHistory.filter(item => 
+                item.filename.toLowerCase().includes(searchTerm) ||
+                (item.wavelet_type && item.wavelet_type.toLowerCase().includes(searchTerm)) ||
+                item.status.toLowerCase().includes(searchTerm)
+            );
+            displayHistory(filteredHistory);
+        }
+
+        // Export history as CSV
+        function exportHistoryCSV() {
+            if (compressionHistory.length === 0) {
+                showAlert('No history data to export', 'error');
+                return;
+            }
+
+            const csvContent = "data:text/csv;charset=utf-8," + 
+                "Filename,Original Size (bytes),Compressed Size (bytes),Compression Ratio,Savings %,Wavelet Type,Processing Time (s),Upload Date,Status\n" +
+                compressionHistory.map(item => {
+                    const savings = item.compressed_size && item.original_size ? 
+                        (((item.original_size - item.compressed_size) / item.original_size) * 100).toFixed(1) : '';
+                    return `"${item.filename}",${item.original_size},${item.compressed_size || ''},${item.compression_ratio || ''},${savings},"${item.wavelet_type || ''}",${item.processing_time || ''},"${item.upload_date}","${item.status}"`;
+                }).join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `compression_history_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert('CSV report exported successfully!', 'success');
+        }
+
+        // Generate PDF Report
+        function generatePDFReport() {
+            if (compressionHistory.length === 0) {
+                showAlert('No history data to generate report', 'error');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Header
+                doc.setFontSize(20);
+                doc.setTextColor(81, 45, 168);
+                doc.text('Satellite Imagery Compression Report', 20, 25);
+                
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Generated: ${new Date().toLocaleString()}`, 20, 35);
+                doc.text(`User: ${currentUser.username}`, 20, 42);
+                doc.text(`Total Compressions: ${compressionHistory.length}`, 20, 49);
+
+                // Summary Statistics
+                const compressedFiles = compressionHistory.filter(item => item.status === 'compressed');
+                const totalOriginalSize = compressedFiles.reduce((sum, item) => sum + (item.original_size || 0), 0);
+                const totalCompressedSize = compressedFiles.reduce((sum, item) => sum + (item.compressed_size || 0), 0);
+                const avgCompressionRatio = compressedFiles.length > 0 ? 
+                    (compressedFiles.reduce((sum, item) => sum + (item.compression_ratio || 0), 0) / compressedFiles.length * 100).toFixed(1) : 0;
+                const totalSpaceSaved = totalOriginalSize > 0 ? 
+                    (((totalOriginalSize - totalCompressedSize) / totalOriginalSize) * 100).toFixed(1) : 0;
+
+                doc.setFontSize(14);
+                doc.setTextColor(81, 45, 168);
+                doc.text('Compression Analysis & Results', 20, 65);
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Total Files Processed: ${compressionHistory.length}`, 20, 75);
+                doc.text(`Successfully Compressed: ${compressedFiles.length}`, 20, 82);
+                doc.text(`Total Original Size: ${formatFileSize(totalOriginalSize)}`, 20, 89);
+                doc.text(`Total Compressed Size: ${formatFileSize(totalCompressedSize)}`, 20, 96);
+                doc.text(`Average Compression Ratio: ${avgCompressionRatio}%`, 20, 103);
+                doc.text(`Total Space Saved: ${totalSpaceSaved}%`, 20, 110);
+
+                // Compression History Table
+                const tableData = compressionHistory.map(item => [
+                    item.filename.length > 25 ? item.filename.substring(0, 22) + '...' : item.filename,
+                    formatFileSize(item.original_size),
+                    item.compressed_size ? formatFileSize(item.compressed_size) : '-',
+                    item.compression_ratio ? (item.compression_ratio * 100).toFixed(1) + '%' : '-',
+                    item.wavelet_type || '-',
+                    item.processing_time ? item.processing_time.toFixed(2) + 's' : '-',
+                    item.status
+                ]);
+
+                doc.autoTable({
+                    head: [['Filename', 'Original', 'Compressed', 'Ratio', 'Wavelet', 'Time', 'Status']],
+                    body: tableData,
+                    startY: 120,
+                    styles: {
+                        fontSize: 8,
+                        cellPadding: 2
+                    },
+                    headStyles: {
+                        fillColor: [81, 45, 168],
+                        textColor: [255, 255, 255]
+                    },
+                    alternateRowStyles: {
+                        fillColor: [243, 229, 245]
+                    }
+                });
+
+                // Footer
+                const pageCount = doc.internal.getNumberOfPages();
+                doc.setFontSize(8);
+                doc.setTextColor(128, 128, 128);
+                doc.text('Agricultural Satellite Compression System - Wavelet Transform Report', 20, doc.internal.pageSize.height - 10);
+                doc.text(`Page 1 of ${pageCount}`, doc.internal.pageSize.width - 30, doc.internal.pageSize.height - 10);
+
+                // Save the PDF
+                const fileName = `Satellite_Compression_Report_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showAlert('PDF report generated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('PDF generation error:', error);
+                showAlert('Failed to generate PDF report: ' + error.message, 'error');
+            }
+        }
+
+        // Logout
         async function logout() {
             try {
-                await fetch('/logout', { method: 'POST' });
+                if (currentAuthToken) {
+                    await apiRequest('/logout', { method: 'POST' });
+                }
                 
                 // Reset UI state
                 currentUser = null;
+                currentAuthToken = null;
                 currentUploadId = null;
                 currentDownloadToken = null;
+                compressionHistory = [];
                 
                 // Hide user info and tabs
-                document.getElementById('userInfo').classList.add('hidden');
+                document.getElementById('userInfo').style.display = 'none';
                 document.getElementById('uploadTab').classList.add('hidden');
                 document.getElementById('historyTab').classList.add('hidden');
                 
@@ -926,25 +1555,34 @@
                 // Clear forms
                 document.getElementById('loginForm').reset();
                 document.getElementById('registerForm').reset();
+                resetCompression();
                 
                 showAlert('Logged out successfully', 'success');
                 
             } catch (error) {
+                console.error('Logout error:', error);
                 showAlert('Logout failed: ' + error.message, 'error');
             }
         }
 
+        // Alert system
         function showAlert(message, type) {
             // Remove existing alerts
             document.querySelectorAll('.alert').forEach(alert => {
-                if (alert.classList.contains('alert-success') || alert.classList.contains('alert-error')) {
+                if (alert.classList.contains('alert-success') || 
+                    alert.classList.contains('alert-error') || 
+                    alert.classList.contains('alert-info')) {
                     alert.remove();
                 }
             });
             
             const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'error'}`;
-            alertDiv.textContent = message;
+            const iconClass = type === 'success' ? 'fas fa-check-circle' : 
+                            type === 'error' ? 'fas fa-exclamation-circle' : 
+                            'fas fa-info-circle';
+            
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `<i class="${iconClass}"></i><div>${message}</div>`;
             
             // Insert at the top of the active tab content
             const activeContent = document.querySelector('.tab-content.active');
@@ -952,14 +1590,11 @@
             
             // Auto-remove after 5 seconds
             setTimeout(() => {
-                alertDiv.remove();
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
             }, 5000);
         }
-
-        // Load history when history tab is clicked
-        document.getElementById('historyTab').addEventListener('click', () => {
-            setTimeout(loadHistory, 100);
-        });
     </script>
 </body>
 </html>

@@ -1,79 +1,71 @@
-#!/usr/bin/env python3
-"""
-Setup script for Satellite Imagery Compression System
-Run this script to set up the project structure and dependencies
-"""
-
+"""Setup script that creates the DB and required folders."""
 import os
-import subprocess
 import sys
 
-def create_directories():
-    """Create necessary directories"""
-    directories = [
-        'templates',
-        'static',
-        'uploads',
-        'compressed',
-        'static/css',
-        'static/js'
-    ]
-    
-    for directory in directories:
-        os.makedirs(directory, exist_ok=True)
-        print(f"✓ Created directory: {directory}")
+# Add current directory to path to import app
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-def install_dependencies():
-    """Install Python dependencies"""
-    print("Installing Python dependencies...")
-    try:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
-        print("✓ Dependencies installed successfully")
-    except subprocess.CalledProcessError as e:
-        print(f"✗ Failed to install dependencies: {e}")
-        return False
-    return True
+try:
+    from app import init_db
+except ImportError as e:
+    print(f"Error importing app: {e}")
+    print("Make sure you have installed the required dependencies:")
+    print("pip install -r requirements.txt")
+    sys.exit(1)
 
-def create_database():
-    """Initialize the database"""
-    print("Initializing database...")
-    try:
-        import sqlite3
-        from app import init_db
-        init_db()
-        print("✓ Database initialized successfully")
-    except Exception as e:
-        print(f"✗ Failed to initialize database: {e}")
-        return False
-    return True
+FOLDERS = ["uploads", "compressed"]
 
-def main():
-    """Main setup function"""
-    print("🛰️ Setting up Satellite Imagery Compression System")
-    print("=" * 50)
+def create_folders():
+    """Create required folders for the application."""
+    for folder in FOLDERS:
+        os.makedirs(folder, exist_ok=True)
+        print(f"✓ Created folder: {folder}")
+
+def create_env_file():
+    """Create a .env file with default configuration."""
+    env_content = """# Flask Configuration
+APP_SECRET_KEY=your-super-secret-key-change-this-in-production
+FLASK_ENV=development
+FLASK_DEBUG=True
+
+# Database Configuration
+DATABASE=satellite_compression.db
+
+# Upload Configuration  
+MAX_CONTENT_LENGTH=52428800
+UPLOAD_FOLDER=uploads
+COMPRESSED_FOLDER=compressed
+"""
     
-    # Create directories
-    create_directories()
-    
-    # Install dependencies
-    if not install_dependencies():
-        print("Setup failed. Please install dependencies manually.")
-        return
-    
-    # Initialize database
-    if not create_database():
-        print("Setup failed. Please check database configuration.")
-        return
-    
-    print("\n" + "=" * 50)
-    print("✅ Setup completed successfully!")
-    print("\nTo start the application:")
-    print("1. Run: python app.py")
-    print("2. Open your browser to: http://localhost:5000")
-    print("\nFor development:")
-    print("- Upload folder: ./uploads/")
-    print("- Compressed files: ./compressed/")
-    print("- Database: ./satellite_compression.db")
+    if not os.path.exists('.env'):
+        with open('.env', 'w') as f:
+            f.write(env_content)
+        print("✓ Created .env file with default configuration")
+    else:
+        print("✓ .env file already exists")
 
 if __name__ == "__main__":
-    main()
+    print("Setting up Agricultural Satellite Compression System...")
+    print("=" * 50)
+    
+    print("\n1. Creating project folders...")
+    create_folders()
+    
+    print("\n2. Creating environment configuration...")
+    create_env_file()
+    
+    print("\n3. Initializing database...")
+    try:
+        init_db()
+        print("✓ Database initialized successfully (satellite_compression.db)")
+    except Exception as e:
+        print(f"✗ Database initialization failed: {e}")
+        sys.exit(1)
+    
+    print("\n" + "=" * 50)
+    print("Setup completed successfully!")
+    print("\nNext steps:")
+    print("1. Install dependencies: pip install -r requirements.txt")
+    print("2. Run the application: python app.py")
+    print("3. Open your browser and go to: http://localhost:5000")
+    print("\nNote: Make sure to change the APP_SECRET_KEY in .env for production!")
