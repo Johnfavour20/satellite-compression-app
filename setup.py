@@ -1,19 +1,7 @@
-"""Setup script that creates the DB and required folders."""
+"""Setup script that creates the required folders."""
 import os
-import sys
 
-# Add current directory to path to import app
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-try:
-    from app import init_db
-except ImportError as e:
-    print(f"Error importing app: {e}")
-    print("Make sure you have installed the required dependencies:")
-    print("pip install -r requirements.txt")
-    sys.exit(1)
-
-FOLDERS = ["uploads", "compressed"]
+FOLDERS = ["uploads", "compressed", "templates", "static", "static/css", "static/js"]
 
 def create_folders():
     """Create required folders for the application."""
@@ -31,7 +19,7 @@ FLASK_DEBUG=True
 # Database Configuration
 DATABASE=satellite_compression.db
 
-# Upload Configuration  
+# Upload Configuration 
 MAX_CONTENT_LENGTH=52428800
 UPLOAD_FOLDER=uploads
 COMPRESSED_FOLDER=compressed
@@ -53,14 +41,6 @@ if __name__ == "__main__":
     
     print("\n2. Creating environment configuration...")
     create_env_file()
-    
-    print("\n3. Initializing database...")
-    try:
-        init_db()
-        print("✓ Database initialized successfully (satellite_compression.db)")
-    except Exception as e:
-        print(f"✗ Database initialization failed: {e}")
-        sys.exit(1)
     
     print("\n" + "=" * 50)
     print("Setup completed successfully!")
