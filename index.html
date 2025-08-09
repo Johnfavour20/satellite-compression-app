@@ -963,7 +963,7 @@
             try {
                 const response = await fetch(`${API_BASE}/`, { mode: 'cors' });
                 if (response.ok) {
-                    showAlert('✅ Connected to Flask server successfully!', 'success');
+                    // showAlert('✅ Connected to Flask server successfully!', 'success');
                 } else {
                     throw new Error('Server responded with error');
                 }
